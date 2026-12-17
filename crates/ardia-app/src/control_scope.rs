@@ -96,6 +96,7 @@ mod tests {
         "scroll_zoom.rs TRACKPADS",
         "scroll_zoom.rs USER_ZOOMS",
         "shutdown_watchdog.rs STATE",
+        "sync_engine/actions/platform/linux_reauth.rs NEXT_CANCELLATION",
         "synthetic_input/native_view.rs COMPLETED",
         "system_permissions.rs TOLD_ABOUT_LOCATION",
         "system_permissions.rs TOLD_ABOUT_NOTIFICATIONS",
