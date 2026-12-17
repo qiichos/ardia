@@ -695,13 +695,8 @@ fn tile(
         c.look.icon_points(16.)
     };
     let glyph = if rows {
-        match folder {
-            Some((_, members)) => folders::folder_mosaic(c, members, width),
-            None => {
-                let lift = row_look::favicon_lift(c.look, &favicon);
-                super::tab_row::icon_face(c, tab, active, &favicon, marks, lift)
-            }
-        }
+        let lift = row_look::favicon_lift(c.look, &favicon);
+        super::tab_row::icon_face(c, tab, active, &favicon, marks, lift)
     } else if quiet && c.state.settings.minimalism_pinned_icons != MinimalismPinnedIcons::Logos {
         letter_face(
             c.look,
@@ -930,6 +925,9 @@ fn tile(
             div()
                 .relative()
                 .child(glyph)
+                .when(rows && folder.is_some(), |this| {
+                    this.child(folders::row_folder_badge(c))
+                })
                 .children(crate::content::peek_overlay::peek_mark(
                     c,
                     &tab.id,
@@ -939,13 +937,10 @@ fn tile(
             capture,
         ))
         .when(rows, |this| {
-            this.child(match folder {
-                Some((folder, _)) => folder_title(c, folder, active),
-                None => super::tab_row::title_element(c, tab, active),
-            })
+            this.child(super::tab_row::title_element(c, tab, active))
         })
         .children(crate::live::views::tile_badge(c, tab))
-        .children(status(c, tab, capture, folder.is_some()))
+        .children(status(c, tab, capture, !rows && folder.is_some()))
         .when(c.host.agent_holds(&tab.id), |this| {
             this.child(crate::sidebar::tab_row::agent_mark(
                 c,
@@ -1254,7 +1249,10 @@ fn cell_element(
                     Some(std::rc::Rc::new(folders::folder_press(c, folder))),
                     None,
                 ))
-                .child(folders::folder_badge(c.p.text_secondary))
+                .when(
+                    GridShape::of(&c.state.settings) != GridShape::Rows,
+                    |this| this.child(folders::folder_badge(c.p.text_secondary)),
+                )
                 .into_any_element(),
             None => folder_tile(c, glass_group, folder, members, width),
         },
@@ -1485,7 +1483,7 @@ pub fn pinned_grid(
             GridSlot::Gap => None,
         })
         .collect();
-    let calm = drag::active(c) || drag_motion::busy(window);
+    let calm = fit.rows || drag::active(c) || drag_motion::busy(window);
     let transition_moving = tile_transition::grid_step(c, profile.as_str(), &laid, fit, !calm);
     let rows = joined_rows(c, glass_group, &slots, columns, width, gap, |slot, seat| {
         let GridSlot::Cell(cell) = slot else {
