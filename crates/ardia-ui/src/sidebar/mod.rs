@@ -73,7 +73,6 @@ use crate::msg::{MenuTarget, Msg};
 use crate::primitives::icons::Icon;
 use crate::sidebar::footer::{footer, footer_height, footer_moving};
 use crate::sidebar::pager::{Phase, with_pager};
-use crate::sidebar::pinned_grid::GridShape;
 use crate::sidebar::scroll_edge::{
     EDGE_INSET, edge_line, edge_slot, hidden_below, list_edge_lift, scrolled_past_top, span_of,
 };
@@ -122,7 +121,7 @@ pub fn field_buttons(always: bool, hovered: bool, insecure: bool) -> FieldButton
     }
 }
 
-pub fn grid_height(count: usize, inner_width: f32, shape: GridShape) -> f32 {
+pub fn grid_height(count: usize, inner_width: f32, shape: pinned_grid::GridShape) -> f32 {
     if count == 0 {
         return 0.0;
     }
@@ -136,7 +135,7 @@ pub fn tiles_fit_dock(
     inner_width: f32,
     page_height: f32,
     top_gap: f32,
-    shape: GridShape,
+    shape: pinned_grid::GridShape,
 ) -> bool {
     if count == 0 || page_height <= 0.0 {
         return true;
@@ -203,7 +202,7 @@ struct PageSnapKey {
     sidebar_field: bool,
     dark: bool,
     glass: bool,
-    grid_shape: GridShape,
+    grid_shape: pinned_grid::GridShape,
     new_tab_at_top: bool,
     pinned_shown: bool,
     new_tab_shown: bool,
@@ -1155,7 +1154,7 @@ fn top_apps_fit(c: &Chrome, cells: usize, page_height: f32) -> bool {
             sidebar_inner_width(c),
             page_height,
             sidebar_top_gap(c),
-            GridShape::of(&c.state.settings),
+            pinned_grid::GridShape::of(&c.state.settings),
         )
 }
 
@@ -1256,7 +1255,7 @@ fn page(c: &Chrome, profile: &ProfileId, page_height: f32, top_apps_anchored: bo
                     .h(px(grid_height(
                         cells,
                         inner,
-                        GridShape::of(&c.state.settings),
+                        pinned_grid::GridShape::of(&c.state.settings),
                     )))
                     .into_any_element()
             } else {
@@ -1812,7 +1811,7 @@ fn pages(
                 sidebar_field: c.layout.sidebar_field,
                 dark,
                 glass,
-                grid_shape: GridShape::of(&c.state.settings),
+                grid_shape: pinned_grid::GridShape::of(&c.state.settings),
                 new_tab_at_top: new_tab_at_top(c),
                 pinned_shown: pinned_shown(),
                 new_tab_shown: new_tab_shown(),
@@ -2202,6 +2201,7 @@ pub fn floating_sidebar(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sidebar::pinned_grid::GridShape;
     use std::time::{Duration, Instant};
 
     #[test]
