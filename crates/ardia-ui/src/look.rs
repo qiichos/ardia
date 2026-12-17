@@ -15,6 +15,10 @@ use crate::primitives::glass::{GlassLook, panel_glass_tint};
 use crate::primitives::theme_bridge::{backdrop_spec, backdrop_spec_sized, hsla};
 use crate::primitives::tokens::typography::PanelText;
 
+mod motion;
+
+pub use motion::{set_reduce_motion_setting, set_system_reduce_motion};
+
 pub const UI_FONT: &str = ".SystemUIFont";
 
 pub fn ui_font() -> gpui::SharedString {
